@@ -603,16 +603,16 @@
   <!-- STATS -->
   <div class="stats">
     <div class="stat-card reveal">
-      <span class="stat-num">50+</span>
+      <span class="stat-num" id="stat-clients">50+</span>
       <span class="stat-label">Clients satisfaits</span>
     </div>
     <div class="stat-card reveal reveal-delay-1">
-      <span class="stat-num">1 an</span>
-      <span class="stat-label">D'existence</span>
+      <span class="stat-num" id="stat-opti">28+</span>
+      <span class="stat-label">Optis PC réalisées</span>
     </div>
     <div class="stat-card reveal reveal-delay-2">
-      <span class="stat-num">5+</span>
-      <span class="stat-label">Services disponibles</span>
+      <span class="stat-num" id="stat-avis">20+</span>
+      <span class="stat-label">Avis positifs</span>
     </div>
     <div class="stat-card reveal reveal-delay-3">
       <span class="stat-num">24/7</span>
@@ -687,40 +687,8 @@
       <h2 class="section-title reveal reveal-delay-1">Ce que disent nos clients</h2>
       <p class="section-sub reveal reveal-delay-2">Des avis réels, postés dans notre salon dédié sur le Discord.</p>
 
-      <div class="reviews-grid">
-        <div class="review-card reveal">
-          <div class="review-stars">★★★★★</div>
-          <p class="review-text">"Config du Discord faite en quelques heures, résultat vraiment propre. Staff au top et réactif."</p>
-          <div class="review-author">
-            <div class="review-avatar">MK</div>
-            <div>
-              <div class="review-name">MalikZ</div>
-              <div class="review-role">Configuration Discord</div>
-            </div>
-          </div>
-        </div>
-        <div class="review-card reveal reveal-delay-1">
-          <div class="review-stars">★★★★★</div>
-          <p class="review-text">"Mon PC était lent depuis des mois, après l'opti c'est jour et nuit. Vraiment efficace."</p>
-          <div class="review-author">
-            <div class="review-avatar">TH</div>
-            <div>
-              <div class="review-name">ThomasH</div>
-              <div class="review-role">Optimisation PC</div>
-            </div>
-          </div>
-        </div>
-        <div class="review-card reveal reveal-delay-2">
-          <div class="review-stars">★★★★★</div>
-          <p class="review-text">"Bot custom livré rapidement, exactement ce que je voulais. Je recommande sans hésiter."</p>
-          <div class="review-author">
-            <div class="review-avatar">RN</div>
-            <div>
-              <div class="review-name">RomainN</div>
-              <div class="review-role">Bot personnalisé</div>
-            </div>
-          </div>
-        </div>
+      <div class="reviews-grid" id="reviews-grid">
+        <!-- Avis chargés depuis Supabase -->
       </div>
     </div>
   </section>
@@ -748,28 +716,95 @@
   </footer>
 
   <script>
-    // Cursor
-    const glow = document.getElementById('cursor-glow');
-    const dot = document.getElementById('cursor-dot');
-    let mx = 0, my = 0, gx = 0, gy = 0;
-    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-    function animCursor() {
-      gx += (mx - gx) * 0.08;
-      gy += (my - gy) * 0.08;
-      glow.style.left = gx + 'px';
-      glow.style.top = gy + 'px';
-      dot.style.left = mx + 'px';
-      dot.style.top = my + 'px';
-      requestAnimationFrame(animCursor);
-    }
-    animCursor();
+  const SUPABASE_URL = "https://nwsfyuzmmliqsfimyulu.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_GRXLNkmWHfWwGK4tH5xQAw__bTQfVHf";
 
-    // Scroll reveal
-    const reveals = document.querySelectorAll('.reveal');
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
-    }, { threshold: 0.12 });
-    reveals.forEach(el => obs.observe(el));
-  </script>
-</body>
-</html>
+  // Cursor
+  const glow = document.getElementById('cursor-glow');
+  const dot = document.getElementById('cursor-dot');
+  let mx = 0, my = 0, gx = 0, gy = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    gx += (mx - gx) * 0.08;
+    gy += (my - gy) * 0.08;
+    glow.style.left = gx + 'px';
+    glow.style.top = gy + 'px';
+    dot.style.left = mx + 'px';
+    dot.style.top = my + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => obs.observe(el));
+
+  // Fetch stats Supabase
+  async function fetchStats() {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/stats?select=id,valeur`, {
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    const data = await res.json();
+    data.forEach(row => {
+      if (row.id === "opti_pc") {
+        const el = document.getElementById("stat-opti");
+        if (el) el.textContent = row.valeur + "+";
+      }
+      if (row.id === "clients") {
+        const el = document.getElementById("stat-clients");
+        if (el) el.textContent = row.valeur + "+";
+      }
+      if (row.id === "avis_count") {
+        const el = document.getElementById("stat-avis");
+        if (el) el.textContent = row.valeur + "+";
+      }
+    });
+  }
+
+  // Fetch avis Supabase
+  async function fetchAvis() {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/avis?select=*&order=created_at.desc&limit=6`, {
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    const data = await res.json();
+    if (!data.length) return;
+
+    const grid = document.getElementById("reviews-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    data.forEach(avis => {
+      const initiales = avis.pseudo.slice(0, 2).toUpperCase();
+      const avatarHtml = avis.avatar_url
+        ? `<img src="${avis.avatar_url}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;" />`
+        : `<div class="review-avatar">${initiales}</div>`;
+
+      grid.innerHTML += `
+        <div class="review-card reveal">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"${avis.contenu}"</p>
+          <div class="review-author">
+            ${avatarHtml}
+            <div>
+              <div class="review-name">${avis.pseudo}</div>
+              <div class="review-role">Client Petrø Wørks</div>
+            </div>
+          </div>
+        </div>`;
+    });
+  }
+
+  fetchStats();
+  fetchAvis();
+  setInterval(fetchStats, 30000);
+  setInterval(fetchAvis, 30000);
+</script>
