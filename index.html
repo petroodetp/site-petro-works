@@ -776,30 +776,34 @@
       }
     });
     const data = await res.json();
-    if (!data.length) return;
 
     const grid = document.getElementById("reviews-grid");
     if (!grid) return;
-    grid.innerHTML = "";
+    if (!data || !data.length) {
+      grid.innerHTML = "<p style='color:var(--text-muted);'>Aucun avis pour le moment.</p>";
+      return;
+    }
 
+    grid.innerHTML = "";
     data.forEach(avis => {
       const initiales = avis.pseudo.slice(0, 2).toUpperCase();
       const avatarHtml = avis.avatar_url
         ? `<img src="${avis.avatar_url}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;" />`
         : `<div class="review-avatar">${initiales}</div>`;
 
-      grid.innerHTML += `
-        <div class="review-card reveal">
-          <div class="review-stars">★★★★★</div>
-          <p class="review-text">"${avis.contenu}"</p>
-          <div class="review-author">
-            ${avatarHtml}
-            <div>
-              <div class="review-name">${avis.pseudo}</div>
-              <div class="review-role">Client Petrø Wørks</div>
-            </div>
+      const card = document.createElement("div");
+      card.className = "review-card";
+      card.innerHTML = `
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"${avis.contenu}"</p>
+        <div class="review-author">
+          ${avatarHtml}
+          <div>
+            <div class="review-name">${avis.pseudo}</div>
+            <div class="review-role">Client Petrø Wørks</div>
           </div>
         </div>`;
+      grid.appendChild(card);
     });
   }
 
